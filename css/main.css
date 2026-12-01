@@ -9,12 +9,10 @@
 @import 'base/base.css';
 
 /* Import Component Styles */
-@import 'components/loading.css';
 @import 'components/controls.css';
 @import 'components/word-input.css';
 @import 'components/results.css';
 @import 'components/accessibility.css';
-@import 'components/mobile-optimization.css';
 @import 'components/mobile-keyboard.css';
 
 /* Import Theme Styles */

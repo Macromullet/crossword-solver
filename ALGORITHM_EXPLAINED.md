@@ -40,23 +40,13 @@ What we described above is essentially how our bit-masking works:
 - A "0" means "this word doesn't have this letter at this position"
 - When we combine masks using the "AND" operation, it's like stacking the cards
 
-## Why It's So Fast (Constant Time)
+## What makes it fast
 
-The key insight: no matter how many words are in our dictionary, we're not checking them one by one. Instead:
+The solver converts entries to the selected language's grid spelling and groups them by the resulting length. A card is stored as a sequence of 32-bit integers in a flat typed array, each integer representing up to 32 words. For a known letter, the solver looks up its mask, starts with the first mask, and ANDs the rest. It scans only set bits to recover matching words.
 
-1. We do all the hard work upfront (creating the "library cards")
-2. When searching, we're just overlapping a few cards (typically 3-5)
-3. The computer can perform these operations extremely quickly
+With L cells, K known letters, B blocks of 32 words in the selected length bucket, and M matches, a constrained query takes O(L + B × K + M). Blocks with no possible match can stop intersecting early. With no constraints, the solver simply copies the bucket; the app waits for at least one letter before showing results.
 
-It's like having a sorting machine that instantly shows you matching books rather than having to manually check each one.
-
-## The Real-World Benefit
-
-On a modern computer:
-- Traditional approach: Might take seconds to check thousands of words
-- Our approach: Results appear instantly, even with a large dictionary
-
-This is why as you type in the Crossword Solver, matches appear immediately - we're not searching through the entire dictionary each time, just combining a few pre-calculated masks!
+The tradeoff is preprocessing time and memory. Each length bucket uses A × L × B 32-bit mask entries, where A is its alphabet size. Once built, each integer operation can eliminate up to 32 words at once. The production benchmark checks that the result agrees with a linear search.
 
 ## Fun Fact
 

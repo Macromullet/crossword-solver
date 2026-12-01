@@ -1,97 +1,140 @@
-/*
- * Copyright (c) 2025 Brooke Philpott
- * 
- * This file is part of the Crossword Solver application.
- * Licensed under the MIT License. See LICENSE.md for details.
- */
-
 * {
     box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: Arial, sans-serif;
-}
-
-html, body {
-    height: 100%;
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    overflow-x: hidden;
 }
 
 body {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    line-height: 1.6; /* Added for better text readability */
+    margin: 0;
+    background: var(--cp-bg);
+    color: var(--cp-text);
+    font: 1rem/1.5 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-.container {
-    width: 100%;
-    min-height: 100vh;
-    margin: 0 auto;
-    padding: 15px 20px; /* Reduced padding for more compact layout */
-    display: flex;
-    flex-direction: column;
-    max-width: 1200px;
+button, input, select {
+    font: inherit;
 }
 
-h1 {
-    text-align: center;
-    margin-bottom: 15px; /* Reduced from 20px */
-    letter-spacing: 0.5px;
+button, select {
+    cursor: pointer;
 }
 
-.hidden {
+[hidden] {
     display: none !important;
 }
 
-/* Section spacing */
-section {
-    margin-bottom: 25px; /* Reduced from 40px */
+#main-container :focus-visible,
+body .accessibility-toggle:focus-visible,
+body .accessibility-panel :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
 }
 
-/* Mobile Responsive Styles */
-@media (max-width: 768px) {
-    .container {
-        padding: 8px 8px; /* Minimized padding */
-    }
-    
-    h1.app-title {
-        font-size: 22px; 
-        margin-bottom: 8px;
-        transition: all 0.3s ease;
+.container {
+    width: min(100%, 76rem);
+    margin-inline: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-block: clamp(1rem, 3vw, 2.5rem) max(1rem, env(safe-area-inset-bottom));
+    padding-inline: max(clamp(.75rem, 3vw, 2rem), env(safe-area-inset-left))
+        max(clamp(.75rem, 3vw, 2rem), env(safe-area-inset-right));
+}
+
+.masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: .75rem 1rem;
+    padding-block-end: 1rem;
+    margin-block-end: clamp(.75rem, 2vw, 1.5rem);
+    border-block-end: 1px solid var(--cp-border-strong);
+}
+
+#main-container .app-title {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: clamp(1.75rem, 4vw, 3rem);
+    line-height: 1.12;
+}
+
+.tagline {
+    margin: .375rem 0 0;
+}
+
+.branding {
+    min-width: 0;
+}
+
+.workspace {
+    display: grid;
+    gap: clamp(.75rem, 2vw, 1.5rem);
+    align-items: start;
+}
+
+.input-section, #results {
+    display: grid;
+    min-width: 0;
+    align-content: start;
+    gap: .75rem;
+    padding: clamp(.75rem, 2vw, 1.5rem);
+    border-radius: 1rem;
+}
+
+.workspace h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.25;
+}
+
+.workspace p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.hint {
+    font-size: .875rem;
+}
+
+.workspace p:empty:not([role="status"]), .result-words:empty {
+    display: none;
+}
+
+.workspace p[role="status"]:empty {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+}
+
+.preferences {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    flex-wrap: wrap;
+}
+
+@media (min-width: 52rem) {
+    .workspace {
+        grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
     }
 
-    /* Create ultra-compact mode when there are results */
-    .results.has-results + .input-section,
-    .results.has-results ~ h1.app-title {
-        transform: scale(0.9);
-        margin-bottom: 4px;
-    }
-    
-    /* Option to collapse the header when scrolling down */
-    body.scrolled h1.app-title {
-        font-size: 18px;
-        margin-bottom: 4px;
+    .input-section {
+        position: sticky;
+        top: 1rem;
     }
 }
 
-/* Extra adjustments for very small screens or when keyboard is open */
-@media (max-height: 600px) {
-    .container {
-        padding: 5px 6px;
+@media (max-height: 40rem) {
+    .input-section {
+        position: static;
     }
-    
-    h1.app-title {
-        font-size: 16px;
-        margin-bottom: 4px;
-        /* Option to make the title a side element */
-        position: absolute;
-        top: 8px;
-        left: 8px;
-        text-align: left;
-        transform-origin: left top;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
     }
 }

@@ -1,0 +1,13 @@
+{
+    "name": "crossword-solver",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "test": "node --test tests/solver.test.mjs",
+        "test:browser": "playwright test",
+        "serve": "node tests/serve.mjs"
+    },
+    "devDependencies": {
+        "@playwright/test": "1.58.2"
+    }
+}

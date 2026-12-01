@@ -115,7 +115,7 @@
 .microsoft-theme .letter-box {
     font-family: 'Segoe UI', 'Segoe UI Web (West European)', sans-serif;
     background-color: var(--ms-surface);
-    border-right: 1px solid var(--ms-border-light);
+    --tile-border: var(--ms-border-light);
     font-weight: 600;
 }
 
@@ -124,14 +124,6 @@
     outline: 2px solid var(--ms-primary);
     outline-offset: -2px;
     z-index: 1;
-}
-
-.microsoft-theme .crossword-container {
-    box-shadow: 0 1.6px 3.6px 0 var(--ms-shadow), 0 0.3px 0.9px 0 var(--ms-shadow);
-}
-
-.microsoft-theme .crossword-border {
-    border: 1px solid var(--ms-border);
 }
 
 /* Results */
