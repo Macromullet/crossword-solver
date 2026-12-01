@@ -1,152 +1,36 @@
-/*
- * Copyright (c) 2025 Brooke Philpott
- * 
- * This file is part of the Crossword Solver application.
- * Licensed under the MIT License. See LICENSE.md for details.
- */
-
-/* Results Container */
-.results {
-    margin: 5px auto 0; /* Further reduced top margin */
+.result-words {
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-start;
-    align-content: flex-start;
-    height: 100%;
-    flex-grow: 1;
-    overflow-y: auto;
-    padding: 8px; /* Reduced from 12px */
-    width: 100%;
-    max-width: 800px;
-    border-radius: 6px; /* Reduced from 8px */
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    scrollbar-width: thin;
-    -ms-overflow-style: auto;
-    min-height: 120px; /* Reduced from 200px to fit better on mobile */
-    row-gap: 6px; /* Reduced from 8px */
-    column-gap: 6px; /* Reduced from 8px */
+    align-items: start;
+    gap: .375rem;
+    min-width: 0;
 }
 
-.results::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-}
-
-.results::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.2);
-    border-radius: 4px;
-}
-
-.results.has-results {
-    opacity: 1;
-}
-
-.result-header {
-    width: 100%;
-    text-align: center;
-    margin-bottom: 15px; /* Reduced from 25px */
-    font-weight: bold;
-    font-size: 18px; /* Reduced from 19px */
-    letter-spacing: 0.3px; /* Added for typography refinement */
-}
-
-.loading {
-    width: 100%;
-    text-align: center;
-    font-style: italic;
-    padding: 15px; /* Reduced from 25px */
-}
-
-.no-matches {
-    width: 100%;
-    text-align: center;
-    font-style: italic;
-    padding: 15px; /* Reduced from 25px */
-    font-size: 17px; /* Reduced from 18px */
-}
-
-/* Result Word Style */
 .result-word {
-    margin: 0; /* Removed margin since we're using gap now */
-    padding: 6px 12px; /* Slightly reduced and more consistent padding */
-    cursor: pointer;
-    transition: all 0.3s ease;
-    font-size: 16px;
-    display: inline-flex; /* Changed from inline-block to inline-flex */
-    align-items: center; /* Center content vertically */
-    justify-content: center; /* Center content horizontally */
-    border-radius: 4px;
-    height: 32px; /* Fixed height for all result words */
-    box-sizing: border-box; /* Ensure padding is included in height calculation */
-    line-height: 1; /* Reset line height to prevent inconsistent spacing */
+    display: inline-block;
+    min-block-size: 44px;
+    max-inline-size: 100%;
+    padding: .375rem .75rem;
+    overflow-wrap: anywhere;
+    background: var(--cp-surface);
+    color: var(--cp-text);
+    border: 1px solid var(--cp-border);
+    border-radius: .625rem;
 }
 
-.more-results {
-    width: 100%;
-    text-align: center;
-    margin-top: 12px; /* Reduced from 20px */
-    padding: 8px; /* Reduced from 12px */
-    font-style: italic;
-    color: #666;
-    font-size: 14px; /* Added smaller font size */
+.result-word:hover {
+    background: var(--cp-accent-soft);
 }
 
-/* Mobile Responsive Styles */
-@media (max-width: 768px) {
-    .results {
-        margin: 8px auto 0;
-        padding: 6px;
-        row-gap: 4px;
-        column-gap: 4px;
-        min-height: 100px;
-        max-height: min(180px, 30vh); /* Adaptive height based on viewport */
-    }
-    
-    .result-word {
-        font-size: 14px;
-        padding: 4px 8px;
-        height: 28px;
-    }
-    
-    .result-header {
-        margin-bottom: 8px;
-        font-size: 16px;
-    }
-    
-    .more-results {
-        margin-top: 8px;
-        font-size: 13px;
-    }
+.container:not(.newspaper-theme) .result-word {
+    color: inherit;
 }
 
-/* Specific adjustments for mobile devices with keyboard open */
-@media (max-height: 600px) {
-    .results {
-        min-height: 60px;
-        max-height: min(100px, 30vh);
-    }
-    
-    h1 {
-        margin-bottom: 6px;
-        font-size: 18px;
-    }
-    
-    .controls {
-        gap: 6px;
-        margin-bottom: 6px;
-    }
-    
-    .result-header {
-        margin-bottom: 6px;
-    }
+.result-header, .more-results {
+    font-size: .875rem;
 }
 
-/* iPhone SE and other very small devices */
-@media (max-width: 380px) {
-    .result-word {
-        font-size: 13px;
-        padding: 2px 6px;
-        height: 24px;
-    }
+#dictionary-retry {
+    justify-self: start;
+    text-align: start;
 }

@@ -1,316 +1,64 @@
-/*
- * Copyright (c) 2025 Brooke Philpott
- * 
- * This file is part of the Crossword Solver application.
- * Licensed under the MIT License. See LICENSE.md for details.
- */
-
 .controls {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    gap: 15px; /* Further reduced from 20px */
-    margin-bottom: 15px; /* Reduced from 25px */
-    width: 100%;
-    padding: 5px 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    gap: .75rem 1rem;
 }
 
-/* Language and Theme Controls wrapper */
-.language-theme-controls {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    max-width: 320px;
-    gap: 10px;
+.control-label, .word-size-control label {
+    display: block;
+    margin-block-end: .25rem;
+    font-weight: 600;
 }
 
-/* Language Selector */
-.language-selector {
+.language-buttons, .button-group, .theme-selector {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    gap: .375rem;
 }
 
-.language-buttons {
-    display: flex;
-    border-radius: 6px;
-    overflow: hidden;
-    border: 1px solid rgba(0, 0, 0, 0.1);
+.lang-btn, .btn, .theme-selector select {
+    min-block-size: 44px;
+    padding: .375rem .75rem;
+    color: var(--cp-text);
+    background: var(--cp-surface);
+    border: 1px solid var(--cp-border-strong);
+    border-radius: .625rem;
+    max-inline-size: 100%;
 }
 
 .lang-btn {
-    padding: 8px 12px;
-    background-color: white;
-    border: none;
-    font-size: 14px;
+    min-inline-size: 44px;
     font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s;
 }
 
-.lang-btn:not(:last-child) {
-    border-right: 1px solid rgba(0, 0, 0, 0.1);
+.lang-btn[aria-pressed="true"], .btn-keyboard[aria-expanded="true"] {
+    color: var(--cp-accent-fg);
+    background: var(--cp-accent);
+    border-color: var(--cp-accent);
 }
 
-.lang-btn.active {
-    background-color: #2563eb;
-    color: white;
+.btn:hover, .lang-btn:not([aria-pressed="true"]):hover {
+    color: var(--cp-text);
+    background: var(--cp-surface-soft);
 }
 
-.sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border-width: 0;
-}
-
-/* Word Size Slider */
-.word-size-control {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px; /* Further reduced from 12px */
-    width: 100%;
-    max-width: 320px;
-    padding: 0;
-}
-
-.word-size-control label {
-    font-size: 17px; /* Reduced from 18px */
-    font-weight: 600;
-    margin-bottom: 3px; /* Reduced from 6px */
-}
-
-.slider-container {
-    width: 100%;
-    padding: 5px 15px 15px; /* Adjusted padding to balance slider in space */
-    margin-top: 4px; /* Small gap from label */
+.btn[aria-disabled="true"] {
+    cursor: wait;
 }
 
 .slider {
-    -webkit-appearance: none;
-    appearance: none;
     width: 100%;
-    height: 10px; /* Increased from 8px for better visibility */
-    border-radius: 5px; /* Matching the height */
-    outline: none;
-    opacity: 0.8;
-    transition: opacity 0.2s;
-    cursor: pointer;
-}
-
-.slider:hover {
-    opacity: 1;
-}
-
-.slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    cursor: pointer;
-}
-
-.slider::-moz-range-thumb {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    cursor: pointer;
-}
-
-/* Theme Selector */
-.theme-selector {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    padding: 10px; /* Reduced padding */
-    border-radius: 10px;
+    min-block-size: 44px;
     margin: 0;
+    accent-color: var(--cp-accent);
+    cursor: pointer;
+}
+
+#main-container .btn, #main-container select, #main-container .slider {
+    min-block-size: 44px;
 }
 
 .theme-selector label {
     font-weight: 600;
-    font-size: 16px;
-}
-
-.theme-selector select {
-    padding: 10px 15px;
-    border-radius: 8px;
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    background-color: white;
-    cursor: pointer;
-    font-size: 16px;
-    min-width: 130px;
-}
-
-/* Button Styles */
-.button-group {
-    display: flex;
-    gap: 15px;
-    justify-content: center;
-    margin-top: 10px; /* Reduced from 18px */
-    padding: 0;
-}
-
-.btn {
-    padding: 10px 18px;
-    border-radius: 30px;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
-    border: none;
-    transition: all 0.2s ease;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.btn-reset {
-    background-color: #f44336;
-    color: white;
-}
-
-.btn-reset:hover {
-    background-color: #d32f2f;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-}
-
-.info-text {
-    font-size: 16px;
-    color: #666;
-    text-align: center;
-    max-width: 600px;
-    line-height: 1.5; /* Increased from 1.4 for better readability */
-    margin: 12px 0; /* Added margins */
-}
-
-/* Input Section with Clear Button */
-.input-section {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    margin: 0 auto 10px;
-    width: 100%;
-    max-width: 100%;
-    text-align: center;
-}
-
-.input-instructions {
-    width: 100%;
-    text-align: center;
-}
-
-.input-section .btn-reset {
-    margin-top: 1px; /* Minimal spacing as requested */
-    padding: 8px 16px;
-    font-size: 15px;
-    border-radius: 4px; /* Less rounded for a more compact look */
-}
-
-/* Mobile optimizations */
-@media (max-width: 768px) {
-    .input-section {
-        gap: 5px; /* Even tighter on mobile */
-        margin: 8px auto;
-    }
-    
-    .input-section .btn-reset {
-        margin-top: 0;
-        padding: 6px 14px;
-        font-size: 14px;
-    }
-}
-
-@media (max-width: 768px) {
-    .controls {
-        gap: 12px;
-        flex-direction: column;
-        justify-content: center;
-        margin-bottom: 8px;
-        flex-wrap: wrap;
-    }
-    
-    .language-theme-controls {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 100%;
-        max-width: none;
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-    
-    .theme-selector {
-        padding: 2px 5px;
-        gap: 5px;
-    }
-    
-    .theme-selector select {
-        min-width: 100px;
-        padding: 5px 8px;
-        font-size: 14px;
-    }
-    
-    .theme-selector label {
-        font-size: 14px;
-    }
-    
-    .language-selector {
-        margin-right: 0;
-    }
-    
-    .lang-btn {
-        padding: 5px 8px;
-        font-size: 12px;
-    }
-    
-    .word-size-control {
-        flex-direction: row;
-        align-items: center;
-        width: 100%;
-        max-width: none;
-        gap: 8px;
-        justify-content: center;
-    }
-    
-    .word-size-control label {
-        font-size: 14px;
-        margin-bottom: 0;
-        white-space: nowrap;
-    }
-    
-    .slider-container {
-        padding: 0;
-        margin: 0;
-        flex: 1;
-        max-width: 220px;
-    }
-}
-
-@media (max-width: 480px) {
-    .controls {
-        gap: 5px;
-    }
-    
-    /* Create toggle for theme selector to save even more space */
-    .theme-selector.collapsed {
-        width: auto;
-    }
-    
-    .theme-selector.collapsed select {
-        display: none;
-    }
-    
-    .theme-selector label {
-        cursor: pointer;
-    }
 }

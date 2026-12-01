@@ -15,7 +15,7 @@ Below is a visual representation of the bit-masking algorithm used in the Crossw
 
 flowchart TD
     subgraph Preprocessing["Dictionary Preprocessing"]
-        A[Load Dictionary] --> B[Group Words by Length]
+        A[Normalize Grid Spellings] --> B[Group Words by Grid Length]
         B --> C[Create Position-Letter Masks]
         C --> D[Store Bit Arrays in Memory]
     end
@@ -28,13 +28,12 @@ flowchart TD
 
     subgraph QueryProcessing["Query Processing"]
         I[User Inputs Pattern] --> J[Extract Known Letters and Positions]
-        J --> K[Start with All-Ones Bit Mask]
-        K --> L[For each known position-letter]
-        L --> M{More known letters?}
-        M -- Yes --> N[AND with corresponding bit mask]
-        N --> L
-        M -- No --> O[Extract Word Indices from Final Mask]
+        J --> M{Any known letters?}
+        M -- Yes --> K[Start with first mask]
+        K --> N[AND with remaining masks for each 32-word block]
+        N --> O[Extract word indices from set bits]
         O --> P[Return Matching Words]
+        M -- No --> P
     end
 
     subgraph BitMaskExample["Simplified Bit Mask Example"]
@@ -46,13 +45,13 @@ flowchart TD
 
         masks["Position-Letter Masks:"] -.- mask_a1
         mask_a1["'a' at pos 1:
-        [1, 0, 1, 0]
-        (apple, happy)"] 
+        [1, 0, 0, 0]
+        (apple)"]
         
         masks -.- mask_p3
         mask_p3["'p' at pos 3:
-        [1, 0, 0, 1]
-        (apple, paper)"]
+        [1, 0, 1, 1]
+        (apple, happy, paper)"]
         
         masks -.- mask_e5
         mask_e5["'e' at pos 5:
@@ -61,7 +60,7 @@ flowchart TD
         
         query["Query: 'a_p_e'"] --> combine
         combine["Bitwise AND:
-        [1,0,1,0] & [1,0,0,1] & [1,1,0,0]"] --> result
+        [1,0,0,0] & [1,0,1,1] & [1,1,0,0]"] --> result
         result["Final Result:
         [1,0,0,0]
         (apple)"]
@@ -77,7 +76,7 @@ flowchart TD
 The diagram above illustrates the following key components of the crossword solver algorithm:
 
 1. **Dictionary Preprocessing**
-   - The dictionary is loaded and words are grouped by length
+   - Dictionary words are normalized and grouped by their grid length
    - For each length, position, and letter combination, bit masks are created
    - Each bit in a mask represents a specific word in the dictionary
 
@@ -88,13 +87,12 @@ The diagram above illustrates the following key components of the crossword solv
 
 3. **Query Processing**
    - When a user enters a pattern like "a_p_e"
-   - Start with a mask of all 1s (representing all words as potential matches)
-   - For each known letter position ('a' at position 1, 'p' at position 3, 'e' at position 5)
-   - Perform a bitwise AND with the corresponding mask
+   - Start with the first known position's mask
+   - AND it with each remaining known position's mask, in blocks of 32 words
    - After processing all known positions, the remaining 1 bits represent matching words
 
 4. **Bit Manipulation Details**
    - Example showing how words like "apple" are represented in the bit masks
    - How combining masks with AND operations filters down to only matching words
 
-This algorithm achieves O(k) time complexity where k is the number of known letters in the pattern, making it extremely efficient regardless of dictionary size.
+Lookup scales with the selected length bucket, not the entire dictionary. For L cells, K known letters, B blocks, and M matches, constrained lookup takes O(L + B × K + M).

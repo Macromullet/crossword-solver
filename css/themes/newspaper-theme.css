@@ -1,98 +1,55 @@
-/*
- * Copyright (c) 2025 Brooke Philpott
- * 
- * This file is part of the Crossword Solver application.
- * Licensed under the MIT License. See LICENSE.md for details.
- */
-
-/* Newspaper Theme - Elegant, NYT-inspired */
 .newspaper-theme {
-    background-color: #f9f7f1;
-    font-family: 'Georgia', 'Times New Roman', serif;
-    color: #222;
+    background: var(--cp-bg);
+    color: var(--cp-text);
 }
 
-.newspaper-theme h1 {
-    font-family: 'Georgia', 'Times New Roman', serif;
-    font-weight: bold;
-    font-size: 42px;
-    color: #111;
-    border-bottom: 2px solid #111;
-    padding-bottom: 15px;
-    max-width: 600px;
-    margin-left: auto;
-    margin-right: auto;
+.newspaper-theme .masthead {
+    border-block-end: .25rem double var(--cp-border-strong);
 }
 
-/* Controls */
-.newspaper-theme .theme-selector {
-    background-color: rgba(0, 0, 0, 0.03);
+.newspaper-theme .app-title {
+    letter-spacing: -.035em;
 }
 
-.newspaper-theme .btn-reset {
-    background-color: #333;
+.newspaper-theme .tagline, .newspaper-theme .hint, .newspaper-theme .more-results {
+    color: var(--cp-text-muted);
 }
 
-.newspaper-theme .btn-reset:hover {
-    background-color: #111;
+.newspaper-theme .input-section, .newspaper-theme .results {
+    background: var(--cp-surface);
+    border: 1px solid var(--cp-border);
 }
 
-.newspaper-theme .slider {
-    background-color: #ddd;
-    border: 1px solid #bbb;
-}
-
-.newspaper-theme .slider::-webkit-slider-thumb {
-    background: #333;
-    border: 2px solid #111;
-}
-
-.newspaper-theme .slider::-moz-range-thumb {
-    background: #333;
-    border: 2px solid #111;
-}
-
-/* Word Input */
-.newspaper-theme .letter-box {
-    font-family: 'Georgia', 'Times New Roman', serif;
-    background-color: white;
-    border-right: 1px solid #444;
-    box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.05);
-}
-
-.newspaper-theme .letter-box:focus {
-    background-color: #f9f7f1;
-    outline: none;
-}
-
-.newspaper-theme .crossword-border {
-    border: 2px solid #000;
-}
-
-/* Results */
-.newspaper-theme .results {
-    background-color: rgba(0, 0, 0, 0.02);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-}
-
-.newspaper-theme .result-header {
-    color: #111;
-    font-family: 'Georgia', 'Times New Roman', serif;
+.newspaper-theme .workspace h2 {
+    padding-block-end: .5rem;
+    border-block-end: 1px solid var(--cp-border);
 }
 
 .newspaper-theme .result-word {
-    font-family: 'Georgia', 'Times New Roman', serif;
-    background-color: white;
-    border: 1px solid #ddd;
-    color: #333;
-    border-radius: 2px;
+    background: var(--cp-bg-elevated);
+    border-color: var(--cp-border-strong);
 }
 
 .newspaper-theme .result-word:hover {
-    background-color: #f0f0f0;
-    border-color: #bbb;
+    background: var(--cp-accent-soft);
+    border-color: var(--cp-accent);
 }
 
-.newspaper-theme .no-matches {
-    color: #8a2929; /* Darkened for better contrast (ratio: 6.2:1) */
+.newspaper-theme .btn-reset {
+    color: var(--cp-accent-fg);
+    background: var(--cp-accent);
+    border-color: var(--cp-accent);
+}
+
+.newspaper-theme .btn-reset:hover {
+    color: var(--cp-accent-fg);
+    background: var(--cp-accent-hover);
+}
+
+.newspaper-theme .cell-position {
+    color: var(--cp-text-muted);
+}
+
+.high-contrast-mode .cell-position {
+    color: var(--high-contrast-text);
 }

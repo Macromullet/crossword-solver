@@ -104,7 +104,7 @@
 .apple-theme .letter-box {
     font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
     background-color: var(--apple-surface);
-    border-right: 1px solid var(--apple-border);
+    --tile-border: var(--apple-border);
     font-weight: 500;
 }
 
@@ -113,17 +113,6 @@
     outline: none;
     box-shadow: 0 0 0 3px rgba(0, 125, 250, 0.6);
     z-index: 1;
-}
-
-.apple-theme .crossword-container {
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 4px 12px var(--apple-shadow);
-}
-
-.apple-theme .crossword-border {
-    border: none;
-    border-radius: 8px;
 }
 
 /* Results */

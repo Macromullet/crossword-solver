@@ -1,59 +1,92 @@
-<!DOCTYPE html>
-<!--
-  Copyright (c) 2025 Brooke Philpott
-  
-  This file is part of the Crossword Solver application.
-  Licensed under the MIT License. See LICENSE.md for details.
--->
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Find words that fit your crossword pattern.">
+    <meta name="theme-color" content="#f7f4ef">
     <title>Crossword Solver</title>
-    <link rel="stylesheet" href="css/main.css?v=20250327.1">
-    
-    <!-- PWA Meta Tags -->
-    <meta name="theme-color" content="#2563eb">
-    <meta name="description" content="A crossword solver application that helps find matching words for crossword puzzles">
-    <link rel="manifest" href="manifest.json">
+    <script>
+        (() => {
+            const param = new URLSearchParams(window.location.search).get("clawpilotTheme");
+            const theme =
+                param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+    <style>
+        :root {
+          color-scheme: light;
+          --cp-bg: #f7f4ef;
+          --cp-bg-elevated: #fcfbf8;
+          --cp-surface: #ffffff;
+          --cp-surface-soft: #f5f5f5;
+          --cp-border: #dedede;
+          --cp-border-strong: #919191;
+          --cp-text: #242424;
+          --cp-text-muted: #5c5c5c;
+          --cp-text-soft: #6f6f6f;
+          --cp-accent: #b11f4b;
+          --cp-accent-hover: #9a1a41;
+          --cp-accent-soft: rgba(177, 31, 75, 0.08);
+          --cp-accent-fg: #ffffff;
+          --cp-success: #16a34a;
+          --cp-danger: #dc2626;
+          --cp-warning: #f59e0b;
+          --cp-link: #0078d4;
+          --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+          --cp-overlay: rgba(255, 255, 255, 0.8);
+          --cp-panel: rgba(255, 255, 255, 0.86);
+          --cp-panel-strong: rgba(255, 255, 255, 0.96);
+          --cp-sheen: rgba(255, 255, 255, 0.55);
+          --cp-highlight: rgba(177, 31, 75, 0.12);
+        }
+        html[data-theme="dark"] {
+          color-scheme: dark;
+          --cp-bg: #3d3b3a;
+          --cp-bg-elevated: #343231;
+          --cp-surface: #292929;
+          --cp-surface-soft: #2e2e2e;
+          --cp-border: #474747;
+          --cp-border-strong: #5f5f5f;
+          --cp-text: #dedede;
+          --cp-text-muted: #919191;
+          --cp-text-soft: #b0b0b0;
+          --cp-accent: #fd8ea1;
+          --cp-accent-hover: #fb7b91;
+          --cp-accent-soft: rgba(253, 142, 161, 0.14);
+          --cp-accent-fg: #1a1a1a;
+          --cp-success: #4ade80;
+          --cp-danger: #f87171;
+          --cp-warning: #fbbf24;
+          --cp-link: #4da6ff;
+          --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+          --cp-overlay: rgba(41, 41, 41, 0.88);
+          --cp-panel: rgba(41, 41, 41, 0.72);
+          --cp-panel-strong: rgba(41, 41, 41, 0.96);
+          --cp-sheen: rgba(255, 255, 255, 0.04);
+          --cp-highlight: rgba(253, 142, 161, 0.12);
+        }
+    </style>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+    <link rel="manifest" href="manifest.json">
+    <script type="module" src="app.js"></script>
+    <script defer src="js/accessibility.js"></script>
 </head>
 <body>
-    <!-- Skip to content link for keyboard users -->
-    <a href="#main-container" class="skip-to-content">Skip to content</a>
-
-    <div id="loading-screen" class="loading-screen" aria-live="polite">
-        <div class="loading-title">Loading Dictionary</div>
-        <div class="dancing-letters" aria-hidden="true">
-            <span>L</span>
-            <span>O</span>
-            <span>A</span>
-            <span>D</span>
-            <span>I</span>
-            <span>N</span>
-            <span>G</span>
-        </div>
-        <div id="loading-progress" role="status">Initializing...</div>
-    </div>
-    
-    <div id="main-container" class="container hidden newspaper-theme" role="main">
-        <h1 class="app-title">Crossword Solver</h1>
-        
-        <div class="controls">
-            <div class="language-theme-controls">
-                <div class="language-selector">
-                    <label for="language-picker" class="sr-only">Language:</label>
-                    <div class="language-buttons" role="group" aria-label="Select language">
-                        <button id="lang-en" class="lang-btn active" aria-pressed="true" title="English">EN</button>
-                        <button id="lang-es" class="lang-btn" aria-pressed="false" title="Español">ES</button>
-                        <button id="lang-fr" class="lang-btn" aria-pressed="false" title="Français">FR</button>
-                        <button id="lang-de" class="lang-btn" aria-pressed="false" title="Deutsch">DE</button>
-                    </div>
-                </div>
-                
+    <a class="skip-to-content" href="#main-container" data-text="skip">Skip to content</a>
+    <main id="main-container" class="container newspaper-theme" tabindex="-1">
+        <header class="masthead">
+            <div class="branding">
+                <h1 class="app-title" data-text="appTitle">Crossword Solver</h1>
+                <p class="tagline" data-text="tagline">Find the word that fits.</p>
+            </div>
+            <div class="preferences">
                 <div class="theme-selector">
-                    <label for="theme-picker">Theme:</label>
-                    <select id="theme-picker" aria-label="Select visual theme">
+                    <label for="theme-picker" data-text="theme">Theme</label>
+                    <select id="theme-picker">
                         <option value="newspaper">Newspaper</option>
                         <option value="modern">Modern</option>
                         <option value="google">Google</option>
@@ -63,50 +96,47 @@
                     </select>
                 </div>
             </div>
-            
-            <div class="word-size-control">
-                <label for="word-size-slider">Word Size: <span id="size-display">4</span></label>
-                <div class="slider-container">
-                    <input type="range" id="word-size-slider" min="2" max="15" value="4" class="slider" 
-                           aria-valuemin="2" aria-valuemax="15" aria-valuenow="4" 
-                           aria-label="Select word size">
+        </header>
+
+        <div class="workspace">
+            <section class="input-section" aria-labelledby="pattern-title">
+                <h2 id="pattern-title" data-text="pattern">Your pattern</h2>
+                <p id="pattern-help" class="input-instructions" data-text="instructions">Enter the letters you know. Leave unknown cells blank.</p>
+                <div class="controls">
+                    <div class="language-selector">
+                        <span class="control-label" data-text="language">Dictionary language</span>
+                        <div id="language-buttons" class="language-buttons" role="group" aria-label="Dictionary language">
+                            <button type="button" class="lang-btn" data-language="en" aria-label="English" lang="en" aria-pressed="true">EN</button>
+                            <button type="button" class="lang-btn" data-language="es" aria-label="Español" lang="es" aria-pressed="false">ES</button>
+                            <button type="button" class="lang-btn" data-language="fr" aria-label="Français" lang="fr" aria-pressed="false">FR</button>
+                            <button type="button" class="lang-btn" data-language="de" aria-label="Deutsch" lang="de" aria-pressed="false">DE</button>
+                        </div>
+                    </div>
+                    <div class="word-size-control">
+                        <label for="word-size-slider"><span data-text="wordSize">Word length</span>: <output id="size-display" for="word-size-slider">4</output></label>
+                        <input type="range" id="word-size-slider" class="slider" min="2" max="15" value="4">
+                    </div>
                 </div>
-            </div>
+                <div id="word-input" role="group" aria-labelledby="pattern-title" aria-describedby="pattern-help grid-spelling"></div>
+                <p id="grid-spelling" class="hint"></p>
+                <p id="input-status" class="hint" role="status"></p>
+                <div class="button-group">
+                    <button id="reset-btn" class="btn btn-reset" type="button" data-text="clear">Clear</button>
+                    <button id="keyboard-toggle" class="btn btn-keyboard" type="button" data-text="keyboard" aria-expanded="false" aria-controls="virtual-keyboard">On-screen keyboard</button>
+                </div>
+                <div id="virtual-keyboard" class="virtual-keyboard" role="group" hidden></div>
+            </section>
+
+            <section id="results" class="results" aria-labelledby="results-title">
+                <h2 id="results-title" data-text="results">Matches</h2>
+                <p id="dictionary-status" class="hint" role="status">Loading dictionary…</p>
+                <button id="dictionary-retry" class="btn" type="button" data-text="retry" hidden>Retry full dictionary</button>
+                <p id="result-status" class="result-header" role="status"></p>
+                <div id="result-words" class="result-words"></div>
+                <p id="result-limit" class="more-results"></p>
+            </section>
         </div>
-        
-        <div class="input-section">
-            <div class="input-instructions"><span class="mobile-hide">Enter your </span>crossword clue <span class="mobile-hide">below</span></div>
-            <div id="word-input" class="word-input" aria-label="Word input area"></div>
-            <div class="button-group">
-                <button id="reset-btn" class="btn btn-reset" aria-label="Clear all letter boxes">Clear</button>
-                <button id="keyboard-toggle" class="btn btn-keyboard" aria-label="Toggle on-screen keyboard">Keyboard</button>
-            </div>
-        </div>
-        
-        <div id="results" class="results" role="region" aria-label="Matching words results" aria-live="polite"></div>
-    </div>
-    
-    <!-- Scripts -->
-    <script src="dictionary.js?v=20250327.1"></script>
-    <script src="app.js?v=20250327.1"></script>
-    <script src="js/accessibility.js?v=20250327.1"></script>
-    <script src="js/language.js?v=20250327.1"></script>
-    <script>
-        // Register service worker for PWA support
-        if ('serviceWorker' in navigator) {
-            // Get the base path for GitHub Pages or local development
-            const basePath = location.pathname.includes('/crossword-solver/') ? '/crossword-solver/' : '/';
-            
-            window.addEventListener('load', function() {
-                navigator.serviceWorker.register(basePath + 'service-worker.js')
-                    .then(function(registration) {
-                        console.log('ServiceWorker registration successful with scope: ', registration.scope);
-                    })
-                    .catch(function(error) {
-                        console.log('ServiceWorker registration failed: ', error);
-                    });
-            });
-        }
-    </script>
+        <noscript>Enable JavaScript to search crossword patterns.</noscript>
+    </main>
 </body>
 </html>

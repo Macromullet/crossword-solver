@@ -27,8 +27,7 @@ const AccessibilityManager = {
         textSpacingToggle: null,
         screenReaderToggle: null,
         voiceInputToggle: null,
-        voiceButton: null,
-        letterBoxes: []
+        voiceButton: null
     },
     
     /**
@@ -40,9 +39,10 @@ const AccessibilityManager = {
         this.bindEvents();
         
         // Check if accessibility was enabled in previous session
-        const savedState = localStorage.getItem('crossword_accessibility');
-        if (savedState === 'true') {
-            this.toggleAccessibility(true);
+        try {
+            if (localStorage.getItem('crossword_accessibility') === 'true') this.toggleAccessibility(true);
+        } catch {
+            // Accessibility controls still work without preference storage.
         }
     },
     
@@ -54,9 +54,11 @@ const AccessibilityManager = {
         toggle.id = 'accessibility-toggle';
         toggle.className = 'accessibility-toggle';
         toggle.setAttribute('aria-label', 'Toggle accessibility features');
+        toggle.setAttribute('aria-controls', 'accessibility-panel');
+        toggle.setAttribute('aria-expanded', 'false');
         toggle.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4m0 4h.01"></path></svg>';
         
-        document.body.appendChild(toggle);
+        document.querySelector('.preferences').appendChild(toggle);
         this.elements.accessibilityToggle = toggle;
     },
     
@@ -176,17 +178,6 @@ const AccessibilityManager = {
             }
         });
         
-        // Apply enhanced keyboard navigation to letter boxes
-        document.addEventListener('DOMNodeInserted', (e) => {
-            if (e.target.classList && e.target.classList.contains('letter-box')) {
-                this.enhanceLetterBoxAccessibility(e.target);
-            }
-            
-            if (e.target.classList && e.target.classList.contains('result-word')) {
-                this.enhanceResultWordAccessibility(e.target);
-            }
-        });
-        
         // Listen for keyboard shortcuts
         document.addEventListener('keydown', (e) => {
             // Escape key to close panel
@@ -262,7 +253,11 @@ const AccessibilityManager = {
             document.body.classList.remove('screen-reader-mode');
         }
         
-        localStorage.setItem('crossword_accessibility', this.active);
+        try {
+            localStorage.setItem('crossword_accessibility', this.active);
+        } catch {
+            // The current setting still applies.
+        }
         this.applySettings();
     },
     
@@ -296,7 +291,6 @@ const AccessibilityManager = {
         // Screen Reader Support
         if (this.screenReaderMode) {
             document.body.classList.add('screen-reader-mode');
-            this.applyScreenReaderEnhancements();
         } else {
             document.body.classList.remove('screen-reader-mode');
         }
@@ -311,83 +305,6 @@ const AccessibilityManager = {
         }
     },
     
-    /**
-     * Apply screen reader specific enhancements
-     */
-    applyScreenReaderEnhancements() {
-        // Update ARIA labels for letter boxes
-        const letterBoxes = document.querySelectorAll('.letter-box');
-        letterBoxes.forEach((box, index) => {
-            box.setAttribute('aria-label', `Letter position ${index + 1}`);
-            // Add description of what's expected
-            box.setAttribute('aria-description', 'Enter a letter for the crossword pattern');
-        });
-        
-        // Add more detailed descriptions to result words
-        const resultWords = document.querySelectorAll('.result-word');
-        resultWords.forEach(word => {
-            const text = word.textContent;
-            word.setAttribute('aria-label', `Matching word: ${text}. ${text.split('').join(' ')}`);
-            word.setAttribute('aria-description', 'Click to fill this word in the letter boxes');
-        });
-        
-        // Add status region for screen readers
-        let statusRegion = document.getElementById('sr-status');
-        if (!statusRegion) {
-            statusRegion = document.createElement('div');
-            statusRegion.id = 'sr-status';
-            statusRegion.setAttribute('role', 'status');
-            statusRegion.setAttribute('aria-live', 'polite');
-            statusRegion.classList.add('sr-only');
-            document.body.appendChild(statusRegion);
-        }
-        
-        // Update the results count for screen readers
-        const results = document.querySelectorAll('.result-word');
-        const count = results.length;
-        statusRegion.textContent = count === 0 ? 
-            'No matching words found.' : 
-            `Found ${count} matching words. Use tab key to navigate through them.`;
-    },
-    
-    /**
-     * Enhance accessibility for letter box inputs
-     */
-    enhanceLetterBoxAccessibility(element) {
-        // Add appropriate ARIA attributes
-        element.setAttribute('role', 'textbox');
-        
-        const index = parseInt(element.dataset.index) + 1;
-        element.setAttribute('aria-label', `Letter position ${index}`);
-        
-        // Track for future updates
-        this.elements.letterBoxes.push(element);
-        
-        // If screen reader mode is enabled, apply specific enhancements
-        if (this.active && this.screenReaderMode) {
-            element.setAttribute('aria-live', 'polite');
-        }
-    },
-    
-    /**
-     * Enhance accessibility for result words
-     */
-    enhanceResultWordAccessibility(element) {
-        element.setAttribute('role', 'button');
-        
-        const word = element.textContent;
-        element.setAttribute('aria-label', `Select matching word: ${word}`);
-        element.setAttribute('tabindex', '0');
-        
-        // Make clickable via keyboard
-        element.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                element.click();
-            }
-        });
-    },
-
     /**
      * Set up voice input functionality
      */

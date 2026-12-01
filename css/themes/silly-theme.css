@@ -66,18 +66,12 @@
 .silly-theme .letter-box {
     font-family: 'Comic Sans MS', 'Chalkboard SE', cursive;
     background-color: #fdffb6;
-    border-right: 2px dotted #ff9aa2;
+    --tile-border: #ff9aa2;
 }
 
 .silly-theme .letter-box:focus {
     background-color: #ffee93;
     animation: wiggle 0.5s infinite;
-}
-
-.silly-theme .crossword-border {
-    border: 4px dashed #ffcc29;
-    border-radius: 10px;
-    transform: rotate(-0.5deg);
 }
 
 /* Results */

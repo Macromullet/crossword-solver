@@ -1,99 +1,53 @@
 # Crossword Solver
-A fast, browser-based crossword puzzle word finder that helps you discover words matching a specific pattern.
 
-## Features
-- **Instant Results**: See matching words as you type with no delay
-- **Multiple Themes**: Choose from 6 different visual themes including Google Material Design, Apple Human Interface, and Microsoft Fluent Design
-- **Responsive Design**: Works seamlessly on desktop and mobile devices
-- **Accessibility Support**: Screen reader compatible with keyboard navigation
-- **PWA Support**: Can be installed as a Progressive Web App for offline use
+A static, browser-based word finder for crossword grids. Choose a language and word length (2–15), then enter the letters you know. Leave unknown cells blank or use a period. Select a match to fill the pattern. Long patterns wrap in reading order on narrow screens, and the optional on-screen keyboard stays below the grid.
 
-## Usage
-1. Access the application through a web browser (open `index.html` or serve via a local web server)
-2. Select your preferred visual theme from the dropdown
-3. Adjust the word size slider to set your desired word length (between 2-15 letters)
-4. Type letters in the boxes where you know them, leave unknown positions blank
-5. Matching words will appear instantly as you type
-6. Click on any matching word to fill it into the boxes
-7. Use the "Clear All" button to reset your input
+The Newspaper theme is the default. Modern, Google, Apple, Microsoft, and Silly remain available from the theme picker.
 
-## Available Themes
-The application offers six professionally designed themes:
-- **Newspaper**: Classic, elegant styling inspired by print crosswords
-- **Modern**: Clean, contemporary design with minimal styling
-- **Google**: Implementation of Google's Material Design guidelines
-- **Apple**: Implementation of Apple's Human Interface Guidelines
-- **Microsoft**: Implementation of Microsoft's Fluent Design System
-- **Silly**: A playful design with random rotations for a fun experience
+## Run locally
 
-## Accessibility
-The Crossword Solver is built with accessibility in mind:
-- Full keyboard navigation support
-- Screen reader compatibility with ARIA attributes
-- High contrast options
-- Focus indicators for keyboard users
-- Skip-to-content link for keyboard navigation
+Use Node.js 24 or newer:
 
-## Technical Implementation
-This application uses a highly optimized bit-manipulation algorithm to provide instant search results as you type. Originally written in C# and converted to JavaScript, the solver preprocesses the dictionary to enable extremely fast pattern matching.
+```sh
+npm run serve
+```
 
-### Core Algorithm
-The crossword solver uses a sophisticated bit-masking technique that revolutionizes how pattern matching is performed:
+Open `http://127.0.0.1:8765/` (or `http://127.0.0.1:8765/crossword-solver/` to emulate a GitHub Pages project path). Serve over HTTP locally rather than opening `index.html` as a file: modules, dictionary fetches, and service workers need a web origin. The deployed site needs no Node.js or build step.
 
-1. **Dictionary Preprocessing**:
-   - Words are first grouped by their length
-   - For each word length and each possible (position, letter) combination, a bit mask is created
-   - Each bit in the mask corresponds to a specific word in the dictionary
-   - If a word has a particular letter at a specific position, its corresponding bit is set to 1
+## Grid spelling
 
-2. **BigInt Implementation**:
-   - The solver leverages JavaScript's BigInt to handle 64-bit integer operations efficiently
-   - Words are grouped into blocks of 64, with each block represented by a single 64-bit integer
-   - This approach drastically reduces memory usage and computation time
+A grid spelling describes what goes in the cells; individual publishers can use different rules.
 
-3. **Query Processing**:
-   - For a given pattern (e.g., "a..le" for "apple"), the algorithm:
-     - Starts with all bits set to 1 (representing all words as candidates)
-     - For each known letter position, performs a bitwise AND with its corresponding mask
-     - After processing all known positions, the remaining 1 bits represent matching words
-   - Uses fast bit manipulation (trailing zero count) to identify matching words
+| Dictionary | Grid spelling |
+| --- | --- |
+| English | A–Z |
+| Spanish | Vowel marks are folded; Ñ stays distinct from N. `AVIÓN → AVION`, `AÑO → AÑO`. |
+| French | Accents and Ç are folded; Œ and Æ expand. `ÉTÉ → ETE`, `CŒUR → COEUR`. |
+| German | Ä, Ö, Ü, and ß expand to AE, OE, UE, and SS. `SCHÖN → SCHOEN`. |
 
-4. **Performance Characteristics**:
-   - Time Complexity: O(k) where k is the number of known letters in the pattern
-   - Space Complexity: O(n × a × p) where n is dictionary size, a is alphabet size, p is max word length
-   - Pattern matching is constant time regardless of dictionary size
+Length is counted after conversion. Pasting can fill successive cells, including letters that expand; a paste that does not fit leaves the pattern unchanged. The full word lists are attributed to the [Letterpress Word List](https://github.com/lorenbrichter/Words) (CC0-1.0).
 
-### System Architecture
-The application consists of three main components:
-1. **User Interface Layer**:
-   - HTML/CSS for rendering the interface
-   - Multiple theme options using separate CSS files
-   - JavaScript event handlers for real-time interaction
-   - Responsive design that works on various screen sizes
-   - Accessibility features for inclusive user experience
-2. **Pattern Matcher**:
-   - Converts UI input to the appropriate query pattern
-   - Handles special cases and input validation
-   - Manages the communication between UI and solver
-3. **Fast Solver Engine**:
-   - The core FastCrosswordSolver class that implements the bit-manipulation algorithm
-   - In-memory processing for constant-time pattern matching
-   - Optimized for performance with BigInt operations
+## Installation and offline use
 
-The application first loads and preprocesses the dictionary, then provides an interactive interface for users to find words matching their specified patterns.
+Install the PWA through a supporting browser. The app shell is precached on installation, and each full dictionary is cached after its first successful load. A language you have never loaded uses a small built-in dictionary if selected while offline; the app marks it as limited and lets you retry when online. Browser storage settings and eviction can affect availability.
 
-## Progressive Web App
-The Crossword Solver is implemented as a Progressive Web App (PWA), which means:
-- It can be installed on your device's home screen
-- It works offline once the dictionary has been cached
-- It provides a native app-like experience
+When shipping changes to precached assets, update the shell version in `service-worker.js` so clients install the new shell as a unit.
 
-## Browser Compatibility
-The application is compatible with:
-- Chrome/Edge (latest versions)
-- Firefox (latest versions)
-- Safari (latest versions)
-- Mobile browsers (iOS Safari, Android Chrome)
+## Solver and validation
+
+The [solver](solver.mjs) groups normalized words by length and intersects positional bitsets backed by a flat `Uint32Array`. A constrained query over a bucket takes O(L + B × K + M): L is pattern length, B is the number of 32-word blocks, K is the number of known letters, and M is the number of matches. The UI shows the total and renders at most 200 results.
+
+```sh
+npm ci
+npm test
+npx playwright install chromium firefox webkit
+npm run test:browser
+node benchmark.js en
+node benchmark.js de
+```
+
+The benchmark runs the production solver against a linear reference and separates dictionary reading, normalization, index building, and querying. In the browser, a worker builds full dictionary indexes so the interface stays responsive while loading. See [the algorithm explanation](ALGORITHM_EXPLAINED.md) for a walkthrough.
 
 ## License
-This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details.
+
+[MIT](LICENSE.md)
