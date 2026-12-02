@@ -1,98 +1,45 @@
-# Crossword Solver Algorithm Visualization
+# Crossword Solver: From Pattern to Matches
 
-Below is a visual representation of the bit-masking algorithm used in the Crossword Solver.
+**Build an index once; intersect its masks whenever the pattern changes.** These two diagrams separate the reusable preparation from a single search. For the terminology and implementation details, see [the algorithm walkthrough](ALGORITHM_EXPLAINED.md).
+
+## 1. Prepare the index
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': { 
-  'primaryColor': '#e3f2fd', 
-  'primaryTextColor': '#37474f', 
-  'primaryBorderColor': '#90caf9', 
-  'lineColor': '#78909c', 
-  'secondaryColor': '#f1f8e9', 
-  'tertiaryColor': '#eceff1',
-  'fontFamily': 'system-ui, -apple-system, sans-serif'
-}}}%%
-
-flowchart TD
-    subgraph Preprocessing["Dictionary Preprocessing"]
-        A[Normalize Grid Spellings] --> B[Group Words by Grid Length]
-        B --> C[Create Position-Letter Masks]
-        C --> D[Store Bit Arrays in Memory]
-    end
-
-    subgraph BitMaskCreation["Bit Mask Creation (For each word length)"]
-        E["Create mask for each Position,Letter pair"] --> |Example: 'a' at position 1|F
-        F[For each word with matching position-letter] --> G[Set corresponding bit to 1]
-        G --> H[Store in mask array for position-letter pair]
-    end
-
-    subgraph QueryProcessing["Query Processing"]
-        I[User Inputs Pattern] --> J[Extract Known Letters and Positions]
-        J --> M{Any known letters?}
-        M -- Yes --> K[Start with first mask]
-        K --> N[AND with remaining masks for each 32-word block]
-        N --> O[Extract word indices from set bits]
-        O --> P[Return Matching Words]
-        M -- No --> P
-    end
-
-    subgraph BitMaskExample["Simplified Bit Mask Example"]
-        dict["Dictionary (5-letter words):
-        1: apple
-        2: horse
-        3: happy
-        4: paper"] -.- masks
-
-        masks["Position-Letter Masks:"] -.- mask_a1
-        mask_a1["'a' at pos 1:
-        [1, 0, 0, 0]
-        (apple)"]
-        
-        masks -.- mask_p3
-        mask_p3["'p' at pos 3:
-        [1, 0, 1, 1]
-        (apple, happy, paper)"]
-        
-        masks -.- mask_e5
-        mask_e5["'e' at pos 5:
-        [1, 1, 0, 0]
-        (apple, horse)"]
-        
-        query["Query: 'a_p_e'"] --> combine
-        combine["Bitwise AND:
-        [1,0,0,0] & [1,0,1,1] & [1,1,0,0]"] --> result
-        result["Final Result:
-        [1,0,0,0]
-        (apple)"]
-    end
-    
-    Preprocessing -.-> BitMaskCreation
-    BitMaskCreation -.-> QueryProcessing
-    QueryProcessing -.-> BitMaskExample
+flowchart LR
+    dictionary["Dictionary entries"] --> spelling["Convert to grid spelling<br/>Filter and deduplicate"]
+    spelling --> buckets["Group by converted length"]
+    buckets --> masks["Build position-letter masks<br/>One bit per word"]
+    masks --> index["Reusable index<br/>Words and masks for each length"]
 ```
 
-## Algorithm Explanation
+For example, German `schön` becomes `schoen` before grouping, so it goes into the six-cell bucket. Every mask in a bucket uses the same word order. Bit 0 always refers to that bucket's first word.
 
-The diagram above illustrates the following key components of the crossword solver algorithm:
+## 2. Search for `a.p.e`
 
-1. **Dictionary Preprocessing**
-   - Dictionary words are normalized and grouped by their grid length
-   - For each length, position, and letter combination, bit masks are created
-   - Each bit in a mask represents a specific word in the dictionary
+A period leaves a cell unrestricted. Here is a six-word example; each step adds one known-letter restriction.
 
-2. **Bit Mask Creation**
-   - For each (position, letter) pair (e.g., 'a' at position 1)
-   - Set the corresponding bit to 1 for each word that has that letter at that position
-   - Store these bit masks for quick lookup during queries
+```mermaid
+flowchart TD
+    pattern["Pattern: a.p.e"] --> bucket["Select five-letter bucket<br/>apple, ample, angle, apply, horse, paper"]
+    bucket --> first["Start with mask: a in cell 1<br/>apple, ample, angle, apply"]
+    first --> second["AND mask: p in cell 3<br/>apple, ample, apply"]
+    second --> third["AND mask: e in cell 5<br/>apple, ample"]
+    third --> result["Read words at surviving bit indices<br/>Return apple and ample"]
+```
 
-3. **Query Processing**
-   - When a user enters a pattern like "a_p_e"
-   - Start with the first known position's mask
-   - AND it with each remaining known position's mask, in blocks of 32 words
-   - After processing all known positions, the remaining 1 bits represent matching words
+The boxes show candidate words to make the filtering visible. The code actually intersects integers **one 32-word block at a time**, rather than constructing a word list after each restriction. An empty block stops early.
 
-4. **Bit Manipulation Details**
-   - Example showing how words like "apple" are represented in the bit masks
-   - How combining masks with AND operations filters down to only matching words
+### The same search as bits
 
-Lookup scales with the selected length bucket, not the entire dictionary. For L cells, K known letters, B blocks, and M matches, constrained lookup takes O(L + B × K + M).
+Each column below represents one word, in bucket order. These are membership columns, not binary integers written most-significant-bit first.
+
+| Mask | apple | ample | angle | apply | horse | paper |
+| --- | --- | --- | --- | --- | --- | --- |
+| `a` in cell 1 | 1 | 1 | 1 | 1 | 0 | 0 |
+| `p` in cell 3 | 1 | 1 | 0 | 1 | 0 | 1 |
+| `e` in cell 5 | 1 | 1 | 1 | 0 | 1 | 0 |
+| **AND of all three** | **1** | **1** | **0** | **0** | **0** | **0** |
+
+Only `apple` and `ample` have a 1 in every selected mask. Cells 2 and 4 need no masks because their letters are unknown.
+
+If no length bucket exists, the solver returns no matches. If the pattern contains only wildcards, the solver returns the whole bucket without intersecting masks; the UI instead waits for a known letter.

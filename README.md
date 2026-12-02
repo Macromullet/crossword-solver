@@ -35,7 +35,17 @@ When shipping changes to precached assets, update the shell version in `service-
 
 ## Solver and validation
 
-The [solver](solver.mjs) groups normalized words by length and intersects positional bitsets backed by a flat `Uint32Array`. A constrained query over a bucket takes O(L + B × K + M): L is pattern length, B is the number of 32-word blocks, K is the number of known letters, and M is the number of matches. The UI shows the total and renders at most 200 results.
+The solver indexes which words have each letter in each cell. To search `a.p.e`, it selects the five-letter bucket and intersects the sets for `a` in cell 1, `p` in cell 3, and `e` in cell 5. Unknown cells impose no restriction; both `apple` and `ample` fit.
+
+Those sets are stored as bitsets, so each AND operation filters up to 32 words at once. The index trades upfront work and memory for faster repeated searches. This finds words that fit a pattern; it does not interpret clues or solve an entire grid. The UI shows the total and renders at most 200 results, in dictionary order.
+
+Each integer AND is O(1), but a full query is not: it visits the selected bucket's 32-word blocks and recovers the matches. For fixed-length patterns, worst-case lookup is O(N) in the bucket size. The speedup comes from packed operations and reusable comparisons, not a constant-time search.
+
+Start with [the worked algorithm explanation](ALGORITHM_EXPLAINED.md), or see [the visual walkthrough](algorithm_diagram.md). The explanation also compares regex, tries, and scans, discusses memory/performance tradeoffs, and distinguishes input normalization from the [solver API](solver.mjs).
+
+### Validation commands
+
+After installing dependencies, run the solver tests. Browser tests also require Playwright's browsers:
 
 ```sh
 npm ci
@@ -46,7 +56,7 @@ node benchmark.js en
 node benchmark.js de
 ```
 
-The benchmark runs the production solver against a linear reference and separates dictionary reading, normalization, index building, and querying. In the browser, a worker builds full dictionary indexes so the interface stays responsive while loading. See [the algorithm explanation](ALGORITHM_EXPLAINED.md) for a walkthrough.
+The benchmark runs selected production-solver queries against a linear reference and separates dictionary reading, normalization, index building, and querying. In the browser, a worker normally prepares full dictionary indexes so the interface stays responsive while loading; queries run on the main thread.
 
 ## License
 
